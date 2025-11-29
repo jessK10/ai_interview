@@ -1,0 +1,32 @@
+version: "3.9"
+
+services:
+  api:
+    build: ./backend
+    container_name: intervu_api
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mongo
+    restart: unless-stopped
+    volumes:
+      - ./backend:/app       # 👈 optional, hot-reload during dev
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/intervu
+      - JWT_SECRET=supersecretkey  # 👈 or use from .env
+
+  mongo:
+    image: mongo:7
+    container_name: intervu_mongo
+    environment:
+      MONGO_INITDB_DATABASE: intervu
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    restart: unless-stopped
+
+volumes:
+  mongo_data:
